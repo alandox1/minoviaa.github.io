@@ -1,1 +1,130 @@
-[https://minoviaa.github.io/](https://minoviaa.github.io/)
+            const y = (Math.random() - 0.5) * 70;
+            btnNo.style.transform = `translate(${x}px, ${y}px)`;
+            btnNo.textContent = noPhrases[noClickCount % noPhrases.length];
+            noClickCount++;
+        }
+
+        btnNo.addEventListener('mouseover', moveNoButton);
+        btnNo.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+        btnNo.addEventListener('click', moveNoButton);
+
+        btnYes.addEventListener('click', () => {
+            celebrationMsg.classList.remove('hidden');
+            btnNo.style.display = 'none';
+            btnYes.textContent = "Te amo mi vida ❤️";
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 100,
+                    spread: 80,
+                    origin: { y: 0.7 },
+                    colors: ['#e11d48', '#fb7185', '#fbbf24', '#ffffff']
+                });
+            }
+        });
+
+        // =====================================================================
+        // LÓGICA DEL MODAL DE EDICIÓN
+        // =====================================================================
+        const editorModal = document.getElementById('editor-modal');
+        const openEditorBtn = document.getElementById('open-editor-btn');
+        const closeEditorBtn = document.getElementById('close-editor-btn');
+        const saveEditorBtn = document.getElementById('save-editor-btn');
+        const copyLinkBtn = document.getElementById('copy-link-btn');
+        const addReasonBtn = document.getElementById('add-reason-btn');
+        const reasonsEditor = document.getElementById('reasons-editor');
+
+        function getReasonsFromInputs() {
+            return Array.from(reasonsEditor.querySelectorAll('input'))
+                .map(input => input.value.trim())
+                .filter(Boolean);
+        }
+
+        function renderReasonInputs(reasons) {
+            reasonsEditor.innerHTML = '';
+
+            reasons.forEach((reason, index) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2';
+                row.innerHTML = `
+                    <input type="text" class="reason-editor-input flex-1 px-3 py-1.5 rounded-xl border border-rose-200 text-rose-950 text-xs" value="">
+                    <button type="button" class="remove-reason-btn px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200 transition" title="Eliminar razón">✕</button>
+                `;
+
+                const input = row.querySelector('.reason-editor-input');
+                input.value = reason;
+                row.querySelector('.remove-reason-btn').addEventListener('click', () => {
+                    row.remove();
+                });
+
+                reasonsEditor.appendChild(row);
+            });
+        }
+
+        addReasonBtn.addEventListener('click', () => {
+            const reasons = getReasonsFromInputs();
+            reasons.push('');
+            renderReasonInputs(reasons);
+        });
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2500);
+        }
+
+        openEditorBtn.addEventListener('click', () => {
+            document.getElementById('input-name').value = letterData.name;
+            document.getElementById('input-title').value = letterData.title;
+            document.getElementById('input-body').value = letterData.body;
+            document.getElementById('input-signature').value = letterData.signature;
+            document.getElementById('input-question').value = letterData.question;
+            renderReasonInputs(letterData.reasons);
+
+            editorModal.classList.remove('hidden');
+        });
+
+        closeEditorBtn.addEventListener('click', () => {
+            editorModal.classList.add('hidden');
+        });
+
+        saveEditorBtn.addEventListener('click', () => {
+            letterData.name = document.getElementById('input-name').value.trim() || defaultData.name;
+            letterData.title = document.getElementById('input-title').value.trim() || defaultData.title;
+            letterData.body = document.getElementById('input-body').value.trim() || defaultData.body;
+            letterData.signature = document.getElementById('input-signature').value.trim() || defaultData.signature;
+            letterData.question = document.getElementById('input-question').value.trim() || defaultData.question;
+            letterData.reasons = getReasonsFromInputs();
+
+            localStorage.setItem('loveLetterData', JSON.stringify(letterData));
+            renderContent();
+            editorModal.classList.add('hidden');
+            showToast('¡Cambios guardados!');
+        });
+
+        // Copiar texto formateado al portapapeles
+        copyLinkBtn.addEventListener('click', () => {
+            const fullText = `${letterData.title}\n\n${letterData.body}\n\n${letterData.signature}`;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = fullText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('¡Carta copiada al portapapeles!');
+        });
+
+        // Inicialización al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            renderContent();
+        });
+    </script>
+</body>
+</html>
